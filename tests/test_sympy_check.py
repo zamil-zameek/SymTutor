@@ -38,3 +38,10 @@ def test_unsafe_input_is_rejected():
 
 def test_unknown_check_type():
     assert "error" in check("prove", "x", "x", "1")
+
+
+def test_simultaneous_equations():
+    assert check("solve", "2x + 3y = 12; x - y = 1", "x", "x = 3")["passed"]
+    assert check("solve", "2x + 3y = 12; x - y = 1", "y", "y = 2")["passed"]
+    assert check("solve", "2x + 3y = 12; x - y = 1", "x", "x = 3, y = 2")["passed"]
+    assert not check("solve", "2x + 3y = 12; x - y = 1", "x", "x = 2")["passed"]

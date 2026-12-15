@@ -1,0 +1,27 @@
+{
+  "E05": {
+    "tool_errors": [
+      [
+        "verifier",
+        "verify_answer",
+        "could not evaluate: SyntaxError: invalid syntax (<string>, line 1)"
+      ]
+    ],
+    "failed": {}
+  },
+  "E08": {
+    "tool_errors": [
+      [
+        "verifier",
+        "verify_answer",
+        "rejected input: variable n, p does not appear in the equations"
+      ],
+      [
+        "verifier",
+        "verify_answer",
+        "rejected input: variable x, y does not appear in the equations"
+      ]
+    ],
+    "failed": {}
+  }
+}

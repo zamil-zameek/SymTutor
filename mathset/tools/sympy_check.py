@@ -26,7 +26,7 @@ from sympy.parsing.sympy_parser import (
 )
 
 MAX_LEN = 300
-_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z+\-*/^().,=\s_]*$")
+_ALLOWED_CHARS = re.compile(r"^[0-9A-Za-z+\-*/^().,;=\s_]*$")
 _FUNCS = {
     "sqrt": sp.sqrt, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
     "asin": sp.asin, "acos": sp.acos, "atan": sp.atan,
@@ -95,11 +95,13 @@ def _parse_answer_set(answer: str, variable: str) -> set:
         return set()
     cleaned = answer.replace("{", "").replace("}", "")
     cleaned = re.sub(r"\b(or|and)\b", ",", cleaned)
+    pieces = [p.strip() for p in cleaned.split(",") if p.strip()]
+    named = [p for p in pieces if "=" in p]
+    # "x = 3, y = 1": keep only the pieces about the requested variable.
+    if named and any(p.split("=", 1)[0].strip() != variable for p in named):
+        pieces = [p for p in pieces if "=" in p and p.split("=", 1)[0].strip() == variable]
     values = set()
-    for piece in cleaned.split(","):
-        piece = piece.strip()
-        if not piece:
-            continue
+    for piece in pieces:
         if "=" in piece:
             piece = piece.split("=", 1)[1]
         values.add(sp.nsimplify(_parse(piece)))
@@ -122,7 +124,22 @@ def check(check_type: str, expression: str, variable: str, claimed_answer: str) 
         return {"passed": False, "error": f"check_type must be one of {CHECK_TYPES}"}
     try:
         var = sp.Symbol(_sanitize(variable or "x"))
-        if check_type == "solve":
+        if check_type == "solve" and ";" in expression:
+            # Simultaneous equations: "2x + y = 7; x - y = 2" -> value(s) of `variable`.
+            eqs = [_parse_equation(part) for part in expression.split(";") if part.strip()]
+            if len(eqs) > 4:
+                raise UnsafeExpression("at most 4 simultaneous equations")
+            unknowns = sorted(set().union(*(e.free_symbols for e in eqs)), key=str)
+            if var not in unknowns:
+                raise UnsafeExpression(f"variable {var} does not appear in the equations")
+            sols = sp.solve(eqs, unknowns, dict=True)
+            truth = {sp.nsimplify(sol[var]) for sol in sols if var in sol and sol[var].is_real is not False}
+            claimed = _parse_answer_set(claimed_answer, str(var))
+            passed = len(truth) == len(claimed) and all(
+                any(_same_number(t, c) for c in claimed) for t in truth
+            )
+            computed = sorted(str(t) for t in truth)
+        elif check_type == "solve":
             expr = _parse_equation(expression)
             truth = set(sp.nsimplify(s) for s in sp.solve(expr, var) if s.is_real is not False)
             claimed = _parse_answer_set(claimed_answer, str(var))
@@ -172,6 +189,8 @@ def verify_answer(
         question_id: The id of the question, e.g. "Q3".
         check_type: One of "solve", "evaluate", "equivalent", "differentiate", "integrate".
             - solve: expression is an equation in `variable`, e.g. "x^2 - 5x + 6 = 0".
+              For simultaneous equations separate them with ";", e.g. "2x + y = 7; x - y = 2",
+              and give the variable to check.
             - evaluate: expression is a numeric calculation, e.g. "3/4 + 2/3".
             - equivalent: expression must simplify to the claimed answer, e.g. "(x+2)(x-3)".
             - differentiate: expression is f(variable); claimed answer is f'(variable).

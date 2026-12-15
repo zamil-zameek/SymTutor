@@ -58,22 +58,31 @@ def score(case: dict, result) -> dict:
     }
 
 
-async def main_async(limit: int | None) -> None:
+async def main_async(limit: int | None, ids: list[str] | None = None) -> None:
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+    if ids:
+        cases = [c for c in cases if c["id"] in ids]
     if limit:
         cases = cases[:limit]
-    rows = []
+    rows, errors = [], {}
     for case in cases:
         print(f"\n=== {case['id']}: {case['request']}")
         try:
             result = await run_pipeline(case["request"], auto_approve=True, verbose=False)
             row = score(case, result)
+            errors[case["id"]] = {
+                "tool_errors": [list(map(str, e)) for e in result.tool_errors],
+                "failed": {k: v for k, v in (result.state.get("verification") or {}).items()
+                           if not v.get("passed")},
+            }
         except Exception as exc:   # keep going: one failing case should not stop the evaluation
             row = {"id": case["id"], "request": case["request"], "error": f"{type(exc).__name__}: {exc}"}
         print(row)
         rows.append(row)
 
-    out = HERE / "results.csv"
+    suffix = "_" + "_".join(ids) if ids else ""
+    (HERE / f"tool_errors{suffix}.json").write_text(json.dumps(errors, indent=2), encoding="utf-8")
+    out = HERE / f"results{suffix}.csv"
     fields = sorted({k for r in rows for k in r}, key=lambda k: list(rows[0]).index(k) if k in rows[0] else 99)
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
@@ -101,4 +110,6 @@ async def main_async(limit: int | None) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
-    asyncio.run(main_async(ap.parse_args().limit))
+    ap.add_argument("--ids", nargs="+", help="Only run these case ids, e.g. --ids E05 E08")
+    a = ap.parse_args()
+    asyncio.run(main_async(a.limit, a.ids))

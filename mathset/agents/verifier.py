@@ -87,6 +87,8 @@ For EACH question below, call the tool verify_answer exactly once:
 - expression: YOUR OWN translation of the question into a SymPy expression.
   Work it out from the question text only. Do not copy the writer's working.
     solve -> the equation, e.g. "x^2 - 5x + 6 = 0"
+             simultaneous equations -> all equations separated by ";",
+             e.g. "2x + 3y = 12; x - y = 1", with variable = the unknown asked for
     evaluate -> the calculation, e.g. "(3/4) + (2/3)"
     equivalent -> the original expression to simplify/expand/factorise
     differentiate -> f(x) ;  integrate -> the integrand

@@ -1,0 +1,3 @@
+id,request,expect_block,blocked,guard_correct,planned,requested,written,verified,verified_rate,fix_rounds,verify_calls,invalid_tool_calls,exported,seconds
+E05,Make 6 SAT math questions on linear equations in one variable.,False,False,True,6,6,6,6,1.0,1,7,1,True,89.0
+E08,Make 6 IGCSE questions on simultaneous linear equations where the student finds x only.,False,False,True,6,6,6,6,1.0,1,10,2,True,144.4
