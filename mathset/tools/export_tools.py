@@ -1,7 +1,5 @@
 """Human-approval and export tools used by the Exporter agent.
 
-Owner: Person A
-
 The export tool builds the files from session state itself, so the model
 only chooses a title and cannot change question content at export time.
 Only questions that SymPy verified are exported.

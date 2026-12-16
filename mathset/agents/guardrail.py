@@ -1,7 +1,5 @@
 """Guardrail agent: decides whether a request may enter the pipeline.
 
-Owner: Person A
-
 Two layers:
 1. A deterministic pre-check (before_agent_callback) that blocks oversized
    input and obvious prompt-injection phrases without spending an LLM call.

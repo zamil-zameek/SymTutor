@@ -1,9 +1,7 @@
 """Evaluation script: runs the system on a fixed set of requests and records
-measurable outcomes (Lecture 5: task completion, tool use, efficiency, safety).
+measurable outcomes: task completion, tool use, efficiency and safety.
 
-Owner: Person B
-
-Run (on the University network / VPN):
+Run:
   python eval/run_eval.py                  # all cases in eval/cases.json
   python eval/run_eval.py --limit 3        # quick check
 

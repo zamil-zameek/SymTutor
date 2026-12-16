@@ -1,4 +1,4 @@
-"""Unit tests for the SymPy verification tool (Person C)."""
+"""Unit tests for the SymPy verification tool."""
 import sys
 from pathlib import Path
 

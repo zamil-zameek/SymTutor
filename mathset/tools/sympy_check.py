@@ -1,7 +1,5 @@
 """SymPy verification tool used by the Verifier agent.
 
-Owner: Person C
-
 The Verifier turns each question into a SymPy check and calls
 `verify_answer`. The tool independently computes the result and compares it
 with the Writer's claimed final answer. Results are stored in session state

@@ -1,7 +1,5 @@
 """Verification loop: Verifier -> QualityGate -> Fixer, repeated by a LoopAgent.
 
-Owner: Person C
-
 - merge_writer_outputs (fan-in): collects the three writers' JSON into
   state["questions"] before the loop starts.
 - Verifier (LLM + SymPy tool): independently translates every unverified

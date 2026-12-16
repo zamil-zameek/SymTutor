@@ -1,4 +1,4 @@
-(mathset) C:\Users\mmohamed25\Downloads\AI Eng Final Project\mathset>python main.py --topic "quadratic equations" --level IGCSE --count 6
+(mathset) C:\projects\mathset>python main.py --topic "quadratic equations" --level IGCSE --count 6
 Request: Make 6 IGCSE practice questions on quadratic equations, with mixed difficulty and worked solutions.
 
 [guardrail] {"allowed": true, "category": "maths_request", "reason": "User requests practice questions with solutions."}
@@ -43,8 +43,8 @@ The practice set "IGCSE Quadratic Equations Practice" contains 6 verified questi
 Approve export? [y/n] (optional comment after the letter): y
   [exporter] <- ask_human_approval: {'approved': True, 'feedback': ''}
   [exporter] -> tool export_worksheet({'title': 'IGCSE Quadratic Equations Practice Set'})
-  [exporter] <- export_worksheet: {'status': 'ok', 'worksheet': 'C:\\Users\\mmohamed25\\Downloads\\AI Eng Final Project\\mathset\\output\\igcse_quadratic_equations_practice_set_20261215_22571...
-[exporter] The "IGCSE Quadratic Equations Practice Set" has been successfully approved and exported.   **Report:** - **Status:** Exported - **Questions:** 6 verified questions (2 Easy, 2 Medium, 2 Hard) - **Worksheet Path:** `C:\Users\mmohamed25\Downloads\AI Eng Final Project\mathset\output\igcse_quadratic_...
+  [exporter] <- export_worksheet: {'status': 'ok', 'worksheet': 'C:\\projects\\mathset\\output\\igcse_quadratic_equations_practice_set_20261215_22571...
+[exporter] The "IGCSE Quadratic Equations Practice Set" has been successfully approved and exported.   **Report:** - **Status:** Exported - **Questions:** 6 verified questions (2 Easy, 2 Medium, 2 Hard) - **Worksheet Path:** `C:\projects\mathset\output\igcse_quadratic_...
 
 ======================================================================
 SUMMARY
@@ -52,5 +52,5 @@ SUMMARY
 Guardrail: allowed (User requests practice questions with solutions.)
 Planned: 6 | written: 6 | verified: 6 | failed: 0
 Fix rounds: 0 | tool calls: 8 | tool errors: 0 | time: 127.8s
-Exported: C:\Users\mmohamed25\Downloads\AI Eng Final Project\mathset\output\igcse_quadratic_equations_practice_set_20261215_225713_worksheet.md
+Exported: C:\projects\mathset\output\igcse_quadratic_equations_practice_set_20261215_225713_worksheet.md
 

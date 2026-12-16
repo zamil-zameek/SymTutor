@@ -1,6 +1,5 @@
 """Exporter agent: asks the human for approval, then exports the set.
 
-Owner: Person A
 """
 from __future__ import annotations
 

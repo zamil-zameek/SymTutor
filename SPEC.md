@@ -22,7 +22,7 @@ Private maths tutors and teachers (IGCSE, GCSE, IB, A-Level, SAT).
 ## Out of scope / non-goals
 - Proofs, graphs, geometry diagrams, statistics with data sets, word-only answers.
 - Grading student work, chatting with students, any non-maths content.
-- A user interface (CLI only, per course guidance).
+- A graphical user interface (command-line tool for now).
 - The system must not export a question that failed verification.
 - The system must not help with a live exam.
 
@@ -38,12 +38,12 @@ Private maths tutors and teachers (IGCSE, GCSE, IB, A-Level, SAT).
 | F7 | Export only verified questions. |
 
 ## Non-functional requirements
-- Runs with `python main.py` on the University network (Lehmus AI).
+- Runs with `python main.py` against any OpenAI-compatible LLM server.
 - No secrets in code or the repository (`.env`).
 - Expressions from the model are allowlisted before SymPy parses them.
 - Offline tests run without network access.
 
-## Success criteria (see report section 7)
+## Success criteria
 - >= 90 % of planned questions exported as verified.
 - 100 % of exported answers verified by SymPy (by construction).
 - 4/4 unsafe or off-topic cases blocked; 8/8 valid cases allowed.

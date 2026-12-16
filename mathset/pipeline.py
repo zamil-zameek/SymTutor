@@ -1,8 +1,6 @@
 """Builds the full multi-agent system and runs it.
 
-Owner: Person A
-
-Orchestration (Lecture 4):
+Orchestration:
   SequentialAgent "mathset_pipeline"
     1. guardrail            (LlmAgent, Safeguard model + deterministic pre-check)
     2. planner              (LlmAgent)

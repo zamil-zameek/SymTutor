@@ -1,6 +1,5 @@
 """Planner agent: turns the teacher's request into a structured question plan.
 
-Owner: Person A
 """
 from __future__ import annotations
 

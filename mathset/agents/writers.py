@@ -1,7 +1,6 @@
 """Writer agents: three writers run concurrently (ParallelAgent), each writing
 the questions assigned to it by the plan (items are dealt round-robin).
 
-Owner: Person B
 """
 from __future__ import annotations
 

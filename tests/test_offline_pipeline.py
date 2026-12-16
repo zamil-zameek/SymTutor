@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import AsyncGenerator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-os.environ.setdefault("LEHMUS_API_KEY", "offline-test")
+os.environ.setdefault("LLM_API_KEY", "offline-test")
 
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_response import LlmResponse

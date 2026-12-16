@@ -1,23 +1,25 @@
 # MathSet: a multi-agent maths practice-set generator
 
-AI Engineering (IC00BD87) final project, University of Oulu, 2026.
+Type a request such as *"6 IGCSE questions on quadratic equations, mixed difficulty"*. A team of
+agents built with **Google ADK** plans the set, writes the questions in parallel, **checks every
+answer with SymPy**, fixes the ones that fail, and asks you to approve the set before exporting a
+worksheet and an answer key.
 
-A tutor types a request such as *"6 IGCSE questions on quadratic equations, mixed
-difficulty"*. A team of agents built with **Google ADK** plans the set, writes the questions
-in parallel, **checks every answer with SymPy**, fixes the ones that fail, and asks the
-tutor to approve the set before exporting a worksheet and an answer key.
+Built because LLMs write practice questions quickly but get the maths wrong often enough that an
+answer key can't be trusted. Here, nothing is exported unless a computer algebra system agrees
+with the answer.
 
 ## Architecture
 
 ```
 SequentialAgent  mathset_pipeline
-├─ 1. guardrail          LlmAgent (GPT OSS Safeguard 20B) + deterministic pre-check
-├─ 2. planner            LlmAgent (Gemma4 31B)            -> state["plan"]
+├─ 1. guardrail          LlmAgent (safety classifier) + deterministic pre-check
+├─ 2. planner            LlmAgent                         -> state["plan"]
 ├─ 3. writer_team        ParallelAgent                    (concurrent fan-out)
-│     ├─ writer_1        LlmAgent  exam-style questions
-│     ├─ writer_2        LlmAgent  real-world context questions
-│     └─ writer_3        LlmAgent  multi-step questions
-├─ 4. verification_loop  LoopAgent (max 4 rounds)         (fan-in + maker-checker)
+│     ├─ writer_1        exam-style questions
+│     ├─ writer_2        real-world context questions
+│     └─ writer_3        multi-step questions
+├─ 4. verification_loop  LoopAgent (max 4 rounds)         (fan-in + generator/verifier loop)
 │     ├─ verifier        LlmAgent + tool verify_answer (SymPy)
 │     ├─ quality_gate    BaseAgent: stops the loop when nothing fails
 │     └─ fixer           LlmAgent: rewrites failed questions
@@ -25,18 +27,24 @@ SequentialAgent  mathset_pipeline
 ```
 
 Agents share data through ADK session state (`plan`, `questions`, `verification`, ...).
+The verifier translates each question into a SymPy check on its own, so it never trusts the
+writer's working. SymPy input is allowlisted before parsing.
+
+Supported question types: equations (including simultaneous linear equations), numerical
+evaluation, simplify / expand / factorise, differentiation and integration.
 
 ## Setup
 
-Lehmus AI works only from the University network, so connect to the **University VPN** first.
+Works with any OpenAI-compatible LLM server (vLLM, Ollama, LM Studio or a hosted API).
+Tested with Gemma 4 31B for the main agents and GPT OSS Safeguard 20B for the guardrail.
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
+conda create -n mathset python=3.12 -y
+conda activate mathset
 pip install -r requirements.txt
-copy .env.example .env        # macOS/Linux: cp .env.example .env
-# open .env and paste the Lehmus API key from Moodle
-python check_lehmus.py        # every model should print [OK]
+cp .env.example .env          # Windows: copy .env.example .env
+# edit .env: server URL, key and model names
+python check_connection.py    # every model should print [OK]
 ```
 
 ## Run
@@ -48,23 +56,30 @@ python main.py --topic "fractions" --level GCSE --count 5 --auto-approve   # no 
 ```
 
 The worksheet, answer key and a JSON trace of the run are written to `output/`.
+An example run is in `docs/`.
 
 ## Tests and evaluation
 
 ```bash
 python -m pytest tests -q     # offline: SymPy tool + whole pipeline with a scripted fake LLM
-python eval/run_eval.py       # online: 12 cases (8 generation, 4 should be blocked) -> eval/results.csv
+python eval/run_eval.py       # 12 cases (8 generation, 4 that should be blocked) -> eval/results.csv
 ```
+
+| Metric | Result |
+|---|---|
+| Guardrail decisions correct | 12/12 |
+| Planned questions verified by SymPy | 42/43 (98%) |
+| Valid requests exported | 8/8 |
+| Mean run time per request | ~90 s |
 
 ## Project layout
 
-| Path | Contents | Owner |
-|---|---|---|
-| `mathset/config.py` | env settings, Lehmus model factory | A |
-| `mathset/agents/guardrail.py`, `planner.py`, `exporter.py` | guardrail, planner, exporter agents | A |
-| `mathset/pipeline.py`, `main.py` | orchestration and CLI | A |
-| `mathset/agents/writers.py` | three parallel writer agents | B |
-| `eval/` | evaluation cases and script | B |
-| `mathset/agents/verifier.py` | verifier, quality gate, fixer, loop | C |
-| `mathset/tools/sympy_check.py`, `tests/` | SymPy tool and tests | C |
-| `mathset/tools/export_tools.py` | human approval and export tools | A |
+| Path | Contents |
+|---|---|
+| `mathset/config.py` | settings and model factory |
+| `mathset/agents/` | guardrail, planner, writers, verifier loop, exporter |
+| `mathset/tools/sympy_check.py` | SymPy verification tool |
+| `mathset/tools/export_tools.py` | human approval and export tools |
+| `mathset/pipeline.py`, `main.py` | orchestration and command-line interface |
+| `eval/` | evaluation cases, script and results |
+| `tests/` | unit tests and offline pipeline test |
