@@ -19,7 +19,7 @@ from mathset.tools.export_tools import verified_questions
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Multi-agent maths practice-set generator (Google ADK + SymPy)")
+    p = argparse.ArgumentParser(description="SymTutor: multi-agent maths practice-set generator (Google ADK + SymPy)")
     p.add_argument("--request", help="Free-text request. Overrides --topic/--level/--count.")
     p.add_argument("--topic", default="quadratic equations")
     p.add_argument("--level", default="IGCSE")

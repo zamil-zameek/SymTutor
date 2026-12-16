@@ -1,4 +1,4 @@
-# Specification: MathSet
+# Specification: SymTutor
 
 ## Problem
 Tutors spend a lot of time writing practice questions with worked solutions. LLMs can

@@ -1,4 +1,4 @@
-# MathSet: a multi-agent maths practice-set generator
+# SymTutor: a multi-agent maths practice-set generator
 
 Type a request such as *"6 IGCSE questions on quadratic equations, mixed difficulty"*. A team of
 agents built with **Google ADK** plans the set, writes the questions in parallel, **checks every
@@ -35,12 +35,16 @@ evaluation, simplify / expand / factorise, differentiation and integration.
 
 ## Setup
 
+The Python package is called `mathset`.
+
 Works with any OpenAI-compatible LLM server (vLLM, Ollama, LM Studio or a hosted API).
 Tested with Gemma 4 31B for the main agents and GPT OSS Safeguard 20B for the guardrail.
 
 ```bash
-conda create -n mathset python=3.12 -y
-conda activate mathset
+git clone https://github.com/zamil-zameek/SymTutor.git
+cd SymTutor
+conda create -n symtutor python=3.12 -y
+conda activate symtutor
 pip install -r requirements.txt
 cp .env.example .env          # Windows: copy .env.example .env
 # edit .env: server URL, key and model names
